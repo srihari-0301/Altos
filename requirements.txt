@@ -1,2 +1,0 @@
--r backend/requirements.txt
-streamlit>=1.40.0
