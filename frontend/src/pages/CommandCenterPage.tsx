@@ -92,8 +92,6 @@ export const CommandCenterPage: React.FC = () => {
       const response = await sendCommand(cmdText);
       const res = response.data;
 
-      setCommandResult(res);
-
       if (res.timeline && Array.isArray(res.timeline)) {
         clearTimeline();
         res.timeline.forEach((step: any, i: number) => {
@@ -144,6 +142,7 @@ export const CommandCenterPage: React.FC = () => {
           timestamp: now(),
         });
       }
+      setCommandResult(res);
 
       if (res.approval_required) {
         setActiveApproval(res.approval_required);

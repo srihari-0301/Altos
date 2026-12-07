@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Mail, Sparkles, Send } from 'lucide-react';
-import { getEmails, approveAction, rejectAction } from '../api/endpoints';
+import { getEmails, generateEmailReply, requestEmailSend, approveAction, rejectAction } from '../api/endpoints';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ApprovalModal } from '../components/ui/ApprovalModal';
@@ -24,6 +24,8 @@ export const InboxPage: React.FC = () => {
   const [filter, setFilter] = useState<'all' | 'urgent' | 'important' | 'routine'>('all');
   const [loading, setLoading] = useState(true);
   const [approvalModal, setApprovalModal] = useState<any | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const fetchEmailList = useCallback(async () => {
     try {
@@ -52,7 +54,7 @@ export const InboxPage: React.FC = () => {
           id: 2,
           sender: 'City Power & Electric <billing@citypower.com>',
           subject: 'Action Required: Electricity Bill Due Tomorrow (₹1,425.00)',
-          body: 'Dear Customer, your electricity statement for the period ending Nov 20 is $120.00. Payment is due tomorrow to avoid a late fee.',
+          body: 'Dear Customer, your electricity statement for the period ending Nov 20 is ₹1,425.00. Payment is due tomorrow to avoid a late fee.',
           category: 'urgent',
           is_urgent: true,
           is_read: false,
@@ -95,7 +97,7 @@ export const InboxPage: React.FC = () => {
         },
       ];
       setEmails(mockEmails);
-      if (!selectedEmail) setSelectedEmail(mockEmails[0]);
+      setSelectedEmail((prev) => prev || mockEmails[0]);
     } finally {
       setLoading(false);
     }
@@ -105,10 +107,39 @@ export const InboxPage: React.FC = () => {
     fetchEmailList();
   }, [fetchEmailList]);
 
-  const handleSendDraft = (email: EmailItem) => {
-    // Level 2 Human confirmation
+  const handleGenerateDraft = async (email: EmailItem) => {
+    try {
+      setDrafting(true);
+      setActionNotice(null);
+      const res = await generateEmailReply(email.id);
+      const draft = res.data?.draft;
+      if (draft) {
+        setEmails((prev) =>
+          prev.map((item) => (item.id === email.id ? { ...item, reply_draft: draft, has_reply: true } : item))
+        );
+        setSelectedEmail((prev) =>
+          prev && prev.id === email.id ? { ...prev, reply_draft: draft, has_reply: true } : prev
+        );
+      }
+    } catch {
+      setActionNotice('Could not generate AI reply draft. Please try again.');
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const handleSendDraft = async (email: EmailItem) => {
+    let realApprovalId = email.id;
+    try {
+      const res = await requestEmailSend(email.id);
+      if (res.data?.approval_id) {
+        realApprovalId = res.data.approval_id;
+      }
+    } catch {
+      // fallback if offline
+    }
     setApprovalModal({
-      id: email.id,
+      id: realApprovalId,
       action_type: 'Send Email Reply',
       description: `Transmit AI-generated reply to: ${email.sender}`,
       payload: {
@@ -210,6 +241,11 @@ export const InboxPage: React.FC = () => {
                 </div>
 
                 {/* AI-Generated Reply Draft */}
+                {actionNotice && (
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
+                    {actionNotice}
+                  </div>
+                )}
                 {selectedEmail.reply_draft ? (
                   <div className="p-5 rounded-2xl bg-gradient-to-br from-purple-500/10 to-blue-500/5 border border-purple-500/30 space-y-3">
                     <div className="flex items-center justify-between">
@@ -238,8 +274,16 @@ export const InboxPage: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl border border-dashed border-[#30363d] text-center text-xs text-slate-500">
-                    No reply required for this informational notice.
+                  <div className="p-4 rounded-xl border border-dashed border-[#30363d] flex items-center justify-between gap-3 text-xs text-slate-400">
+                    <span>No AI reply draft generated yet for this email.</span>
+                    <button
+                      onClick={() => handleGenerateDraft(selectedEmail)}
+                      disabled={drafting}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-purple-300 bg-purple-500/10 border border-purple-500/30 hover:bg-purple-500/20 disabled:opacity-50"
+                    >
+                      <Sparkles size={13} />
+                      {drafting ? 'Drafting...' : 'Generate AI Draft'}
+                    </button>
                   </div>
                 )}
               </div>
@@ -260,10 +304,12 @@ export const InboxPage: React.FC = () => {
         onApprove={async (id) => {
           await approveAction(id);
           setApprovalModal(null);
+          setActionNotice('Email reply approved and queued for dispatch.');
         }}
         onReject={async (id) => {
           await rejectAction(id);
           setApprovalModal(null);
+          setActionNotice('Email reply dispatch rejected.');
         }}
       />
     </div>

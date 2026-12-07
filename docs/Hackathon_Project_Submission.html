@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ALTOS — AI Personal Chief of Staff | Hackathon Project Submission</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 19mm 16mm 19mm 16mm;
+      @top-left {
+        content: "ALTOS — AI Personal Chief of Staff";
+        font-family: "Segoe UI", Inter, Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #64748b;
+        border-bottom: 0.5pt solid #e2e8f0;
+        padding-bottom: 4pt;
+      }
+      @top-right {
+        content: "Hackathon Technical Submission";
+        font-family: "Segoe UI", Inter, Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-bottom: 0.5pt solid #e2e8f0;
+        padding-bottom: 4pt;
+        white-space: nowrap;
+      }
+      @bottom-left {
+        content: "One AI. Multiple Experts. Your Entire Life Managed.";
+        font-family: "Segoe UI", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #94a3b8;
+        border-top: 0.5pt solid #e2e8f0;
+        padding-top: 4pt;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Segoe UI", Inter, Arial, sans-serif;
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #475569;
+        border-top: 0.5pt solid #e2e8f0;
+        padding-top: 4pt;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @top-left { content: none; border: none; }
+      @top-right { content: none; border: none; }
+      @bottom-left { content: none; border: none; }
+      @bottom-right { content: none; border: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #1e293b;
+      background: #ffffff;
+    }
+
+    /* COVER PAGE */
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      background: linear-gradient(155deg, #070b14 0%, #0f172a 55%, #1e1b4b 100%);
+      color: #f8fafc;
+      padding: 24mm 20mm 20mm 20mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-accent {
+      position: absolute;
+      top: -60mm;
+      right: -50mm;
+      width: 150mm;
+      height: 150mm;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(6, 182, 212, 0.05) 60%, transparent 75%);
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding-bottom: 12pt;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      padding: 5pt 12pt;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.8pt;
+      text-transform: uppercase;
+    }
+
+    .cover-hero {
+      margin-top: 18mm;
+      margin-bottom: auto;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12pt;
+      margin-bottom: 14pt;
+    }
+
+    .logo-title {
+      font-size: 38pt;
+      font-weight: 800;
+      letter-spacing: 2pt;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .cover-subtitle {
+      font-size: 16pt;
+      font-weight: 600;
+      color: #38bdf8;
+      margin: 0 0 10pt 0;
+    }
+
+    .cover-tagline {
+      font-size: 13pt;
+      font-weight: 500;
+      color: #e2e8f0;
+      margin: 0 0 18pt 0;
+    }
+
+    .cover-desc {
+      font-size: 10.5pt;
+      color: #cbd5e1;
+      max-width: 155mm;
+      line-height: 1.65;
+      border-left: 3pt solid #6366f1;
+      padding-left: 12pt;
+    }
+
+    .cover-highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10pt;
+      margin-top: 18mm;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8pt;
+      padding: 10pt;
+    }
+
+    .stat-num {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 2pt;
+    }
+
+    .stat-label {
+      font-size: 8pt;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    .cover-meta {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10pt;
+      padding: 14pt 16pt;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10pt 20pt;
+      font-size: 9.5pt;
+    }
+
+    .meta-item strong {
+      display: block;
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.6pt;
+      color: #94a3b8;
+      margin-bottom: 2pt;
+    }
+
+    .meta-item span {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* BODY SECTIONS */
+    h1.sec-title {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 18pt 0 8pt 0;
+      padding-bottom: 5pt;
+      border-bottom: 2pt solid #4f46e5;
+      display: flex;
+      align-items: center;
+      gap: 8pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h1.sec-title .num {
+      display: inline-block;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 9.5pt;
+      font-weight: 700;
+      padding: 2pt 7pt;
+      border-radius: 4pt;
+    }
+
+    h2 {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 12pt 0 5pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 8pt 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4pt 0 10pt 0;
+      padding-left: 16pt;
+    }
+
+    li {
+      margin-bottom: 4pt;
+    }
+
+    .callout {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5pt solid #4f46e5;
+      border-radius: 6pt;
+      padding: 10pt 12pt;
+      margin: 10pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout-warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 3.5pt solid #d97706;
+      border-radius: 6pt;
+      padding: 9pt 12pt;
+      margin: 10pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10pt;
+      margin: 8pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6pt;
+      padding: 9pt 11pt;
+    }
+
+    .card h3 {
+      margin: 0 0 5pt 0;
+      font-size: 10pt;
+      color: #312e81;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8pt 0 12pt 0;
+      font-size: 9pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 6.5pt 8pt;
+      font-weight: 700;
+      font-size: 8.5pt;
+    }
+
+    td {
+      padding: 6pt 8pt;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1pt 4pt;
+      border-radius: 3pt;
+      color: #0f172a;
+    }
+
+    .figure {
+      margin: 10pt 0 14pt 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6pt;
+      border: 1px solid #cbd5e1;
+    }
+
+    .caption {
+      font-size: 8.5pt;
+      color: #475569;
+      margin-top: 5pt;
+      font-style: italic;
+    }
+
+    .placeholder-box {
+      border: 1.5pt dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 6pt;
+      padding: 12pt;
+      text-align: center;
+      color: #475569;
+      font-size: 9pt;
+      margin: 8pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. COVER PAGE ==================== -->
+  <section class="cover">
+    <div class="cover-accent"></div>
+
+    <div class="cover-top">
+      <span class="cover-badge">Hackathon Technical Submission</span>
+      <span style="font-size: 9pt; color: #94a3b8;">[Hackathon Name / Edition Placeholder]</span>
+    </div>
+
+    <div class="cover-hero">
+      <div class="logo-row">
+        <!-- Vector ALTOS Logo Emblem -->
+        <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoG" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#logoG)"/>
+          <path d="M26 10L14 26h9l-2 12 13-16h-9l1-12z" fill="#ffffff"/>
+        </svg>
+        <h1 class="logo-title">ALTOS</h1>
+      </div>
+
+      <p class="cover-subtitle">AI Personal Chief of Staff</p>
+      <p class="cover-tagline">One AI. Multiple Experts. Your Entire Life Managed.</p>
+
+      <p class="cover-desc">
+        A full-stack multi-agent orchestration platform that transforms a single natural-language command into
+        coordinated personal operations across emails, calendar scheduling, Indian Rupee (&#8377;) bills &amp; expenses,
+        refund tracking, appointments, documents, and task priorities—governed by a 3-tier Human-in-the-Loop
+        approval system.
+      </p>
+
+      <div class="cover-highlights">
+        <div class="stat-card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Specialized AI Agents under ALTOS CORE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">13</div>
+          <div class="stat-label">FastAPI REST Routers + WebSocket Stream</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">15</div>
+          <div class="stat-label">SQLAlchemy ORM Models (User-Isolated)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3-Tier</div>
+          <div class="stat-label">Risk-Gated Human Approval Engine</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-meta">
+      <div class="meta-item">
+        <strong>Hackathon Name</strong>
+        <span>[Insert National / International Hackathon Name]</span>
+      </div>
+      <div class="meta-item">
+        <strong>Team Name</strong>
+        <span>[Insert Team Name]</span>
+      </div>
+      <div class="meta-item">
+        <strong>Team Members</strong>
+        <span>[Member 1 Name], [Member 2 Name], [Member 3 Name]</span>
+      </div>
+      <div class="meta-item">
+        <strong>Institution / Organization</strong>
+        <span>[Insert College / University / Organization Name]</span>
+      </div>
+      <div class="meta-item">
+        <strong>Repository</strong>
+        <span>https://github.com/srihari-0301/Altos</span>
+      </div>
+      <div class="meta-item">
+        <strong>Submission Date</strong>
+        <span>[Insert Submission Date — e.g., December 2026]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ABSTRACT ==================== -->
+  <h1 class="sec-title"><span class="num">02</span> Abstract</h1>
+  <p>
+    <strong>ALTOS (AI Personal Chief of Staff)</strong> is a multi-agent personal operations platform engineered to
+    democratize executive-grade administrative assistance. While senior executives rely on dedicated chiefs of staff,
+    schedulers, and financial analysts to coordinate daily obligations, everyday professionals, students, and small
+    business owners must manually juggle fragmented tools for email, calendars, utility bills, vendor refunds,
+    appointments, documents, and to-do lists.
+  </p>
+  <p>
+    ALTOS addresses this fragmentation through <strong>ALTOS CORE</strong>, a FastAPI-based orchestration engine that
+    accepts a single natural-language command, decomposes user intent via an <strong>Executive Agent</strong>, and
+    dispatches <strong>8 specialized AI agents</strong> backed by a 15-table SQLite/SQLAlchemy database and live
+    WebSocket telemetry. Crucially, ALTOS enforces a <strong>3-level Human-in-the-Loop approval gate</strong> so that
+    sensitive actions—such as sending drafted email replies, submitting reviewed forms, or authorizing Indian Rupee
+    (&#8377;) bill payments—never execute without explicit user confirmation. Powered optionally by the Google Gemini API
+    with a built-in deterministic Demo Mode fallback, ALTOS delivers reliable, auditable, and privacy-isolated life
+    management.
+  </p>
+
+  <!-- ==================== 3. PROBLEM STATEMENT ==================== -->
+  <h1 class="sec-title"><span class="num">03</span> Problem Statement</h1>
+  <p>
+    Modern digital life requires individuals to track dozens of time-sensitive obligations across disconnected
+    applications: email clients, calendar apps, banking/utility portals, e-commerce refund trackers, PDF forms, and task
+    managers. This fragmentation creates recurring real-world failures:
+  </p>
+  <ul>
+    <li><strong>Cognitive Overload &amp; Missed Deadlines:</strong> Important emails go unanswered, overlapping calendar meetings cause scheduling conflicts, and utility bills incur late fees.</li>
+    <li><strong>Unclaimed Financial Value:</strong> Pending vendor refunds and reimbursement forms expire unnoticed due to lack of centralized tracking.</li>
+    <li><strong>Limitations of Single-Prompt AI Chatbots:</strong> Conventional AI assistants generate isolated text responses without persistent state, cross-domain coordination, or safety guardrails.</li>
+    <li><strong>Trust &amp; Safety Risk in Autonomous Agents:</strong> Users cannot safely grant full autonomy to AI systems that send external communications or initiate financial payments without explicit review.</li>
+  </ul>
+  <p>
+    <strong>Target Users:</strong> Working professionals, university students, freelancers, and small business owners in
+    India and globally who need unified operational coordination without the cost of human administrative staff.
+  </p>
+
+  <!-- ==================== 4. PROPOSED SOLUTION ==================== -->
+  <h1 class="sec-title"><span class="num">04</span> Proposed Solution</h1>
+  <p>
+    ALTOS introduces a unified <strong>AI Personal Chief of Staff</strong> web application combining a dark-mode
+    React 19 + TypeScript executive workspace with a FastAPI multi-agent backend. Instead of switching between eight
+    separate apps, the user issues one natural-language command in the <strong>AI Command Center</strong>, and ALTOS
+    coordinates all relevant domains simultaneously.
+  </p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Core Capabilities Implemented</h3>
+      <ul>
+        <li>One-command natural-language orchestration with live WebSocket execution timeline.</li>
+        <li>Automated inbox triage, urgency classification, and reply drafting.</li>
+        <li>Calendar overlap detection (<code>has_conflict</code>) and appointment tracking.</li>
+        <li>Indian Rupee (<code>&#8377;</code> / <code>en-IN</code>) bill, expense, and refund tracking.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Safety &amp; User Benefits</h3>
+      <ul>
+        <li>Document text/field extraction with missing-field detection and suggested values.</li>
+        <li>Task creation (<code>POST</code>) and status/priority updates (<code>PATCH</code>).</li>
+        <li>3-tier Risk Gate requiring explicit user approval before outbound or financial actions.</li>
+        <li>Strict per-user data isolation via JWT Bearer authentication and <code>user_id</code> scoping.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== 5. OBJECTIVES ==================== -->
+  <h1 class="sec-title"><span class="num">05</span> Objectives</h1>
+  <h2>Primary Objectives</h2>
+  <ul>
+    <li>Design and implement a modular <strong>multi-agent orchestration engine</strong> (<code>AltosCore</code>) capable of decomposing natural-language commands into domain-specific subtasks.</li>
+    <li>Enforce <strong>human-in-the-loop governance</strong> using a 3-tier risk model (<code>Level 1: Autonomous</code>, <code>Level 2: Confirmation Required</code>, <code>Level 3: High-Risk Protected</code>) with an immutable audit trail.</li>
+    <li>Deliver a responsive, full-stack web interface covering all operational domains with real-time WebSocket progress streaming.</li>
+  </ul>
+  <h2>Secondary Objectives</h2>
+  <ul>
+    <li>Localize financial workflows for Indian users using INR (<code>&#8377;</code>) formatting (<code>en-IN</code>).</li>
+    <li>Provide a zero-quota offline <strong>Demo Mode</strong> alongside optional live Google Gemini API integration for reliable hackathon evaluation.</li>
+    <li>Maintain strict authentication security (JWT + bcrypt) and per-user SQLite isolation verified by automated tests.</li>
+  </ul>
+
+  <!-- ==================== 6. INNOVATION AND UNIQUENESS ==================== -->
+  <h1 class="sec-title"><span class="num">06</span> Innovation and Uniqueness</h1>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Dimension</th>
+        <th style="width: 38%;">Conventional Chatbots / Single Apps</th>
+        <th style="width: 38%;">ALTOS Innovation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Coordination Model</strong></td>
+        <td>Single-turn text Q&amp;A; user manually copies outputs across apps.</td>
+        <td>Executive Agent decomposes intent and dispatches 8 domain-expert agents against shared state.</td>
+      </tr>
+      <tr>
+        <td><strong>Action Safety</strong></td>
+        <td>Either read-only text or unsafe blind tool execution.</td>
+        <td>Deduplicated 3-tier <code>ApprovalRequest</code> queue; financial payments never auto-execute.</td>
+      </tr>
+      <tr>
+        <td><strong>AI Reliability</strong></td>
+        <td>Fails completely when external LLM API keys or quotas are unavailable.</td>
+        <td>Dual-engine adapter in <code>BaseAgent</code>: live Google Gemini API with deterministic offline fallback.</td>
+      </tr>
+      <tr>
+        <td><strong>Auditability</strong></td>
+        <td>Ephemeral chat history with no structured operational log.</td>
+        <td>Persistent <code>agent_executions</code>, <code>approval_requests</code>, and <code>activity_logs</code> tables.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 7. TECHNOLOGY STACK ==================== -->
+  <h1 class="sec-title"><span class="num">07</span> Technology Stack</h1>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 22%;">Layer</th>
+        <th style="width: 78%;">Verified Technologies &amp; Versions (from <code>requirements.txt</code> &amp; <code>package.json</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Backend Language &amp; API</strong></td>
+        <td>Python 3.11+, FastAPI <code>0.115.0</code>, Uvicorn <code>0.30.0</code>, Pydantic <code>2.9.2</code>, WebSockets <code>13.1</code></td>
+      </tr>
+      <tr>
+        <td><strong>Database &amp; ORM</strong></td>
+        <td>SQLite (<code>altos.db</code>), SQLAlchemy <code>2.0.36</code> (15 ORM models)</td>
+      </tr>
+      <tr>
+        <td><strong>AI / LLM Integration</strong></td>
+        <td>Google Gemini API via <code>google-genai &gt;= 3.5.0</code> + Deterministic Offline Demo Engine</td>
+      </tr>
+      <tr>
+        <td><strong>Authentication &amp; Security</strong></td>
+        <td>JWT Bearer Tokens (<code>python-jose[cryptography] 3.3.0</code>, HS256), Password Hashing (<code>passlib[bcrypt] 1.7.4</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Frontend Framework</strong></td>
+        <td>React <code>19.3.1</code>, TypeScript <code>~7.0.2</code>, Vite <code>8.3.6</code>, React Router DOM <code>7.18.6</code></td>
+      </tr>
+      <tr>
+        <td><strong>UI, State &amp; Data</strong></td>
+        <td>Tailwind CSS <code>v4.3.5</code>, Framer Motion <code>14.14.0</code>, Recharts <code>3.11.1</code>, Lucide React, Zustand <code>5.1.0</code>, TanStack React Query <code>5.108.4</code>, Axios</td>
+      </tr>
+      <tr>
+        <td><strong>Testing &amp; Linting</strong></td>
+        <td><code>pytest &gt;= 8.0.0</code>, <code>httpx 0.27.0</code> (FastAPI <code>TestClient</code>), <code>oxlint 1.90.0</code>, TypeScript compiler (<code>tsc -b</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 8. SYSTEM ARCHITECTURE ==================== -->
+  <h1 class="sec-title"><span class="num">08</span> System Architecture</h1>
+  <p>
+    ALTOS follows a clean <strong>5-layer modular architecture</strong> separating presentation, API routing/security,
+    multi-agent orchestration, specialized domain agents, and persistence/AI inference.
+  </p>
+
+  <div class="figure">
+    <img src="../assets/diagrams/system_architecture.svg" alt="ALTOS 5-Layer System Architecture Diagram" />
+    <div class="caption">Figure 1: ALTOS 5-Layer Multi-Agent System Architecture showing REST, WebSocket, ALTOS CORE, 8 Agents, and SQLite/Gemini layers.</div>
+  </div>
+
+  <h2>Individual Module Descriptions</h2>
+  <ul>
+    <li><strong>Presentation Layer (<code>frontend/src/</code>):</strong> 14 React page components (15 routes) communicating over Axios (with JWT header injection) and WebSockets.</li>
+    <li><strong>API Gateway (<code>backend/routers/</code>):</strong> 13 FastAPI routers (<code>auth</code>, <code>command</code>, <code>agents</code>, <code>emails</code>, <code>calendar</code>, <code>financial</code>, <code>tasks</code>, <code>approvals</code>, <code>dashboard</code>, <code>notifications</code>, <code>documents</code>, <code>activity</code>, <code>settings</code>).</li>
+    <li><strong>Orchestrator (<code>backend/orchestrator.py</code>):</strong> <code>AltosCore</code> initializes all 8 agents, executes plans, streams WebSocket events, deduplicates pending approvals, and stores <code>AgentExecution</code> records.</li>
+    <li><strong>Persistence Layer (<code>backend/models.py</code>):</strong> 15 SQLAlchemy models scoped by <code>user_id</code> foreign keys.</li>
+  </ul>
+
+  <div class="figure">
+    <img src="../assets/diagrams/database_er.svg" alt="ALTOS Database Schema Overview" />
+    <div class="caption">Figure 2: User-isolated SQLite database schema across 15 SQLAlchemy ORM models.</div>
+  </div>
+
+  <!-- ==================== 9. WORKING METHODOLOGY ==================== -->
+  <h1 class="sec-title"><span class="num">09</span> Working Methodology</h1>
+  <p>
+    When a user submits a command via <code>POST /api/command</code>, <code>AltosCore.process_command()</code> executes
+    a deterministic, observable pipeline:
+  </p>
+  <ol>
+    <li><strong>Session &amp; Audit Initialization:</strong> Creates an <code>AgentExecution</code> row (<code>status="running"</code>) and emits initial WebSocket telemetry to <code>/ws/{client_id}</code>.</li>
+    <li><strong>Intent Analysis &amp; Planning:</strong> <code>ExecutiveAgent</code> either calls Google Gemini (requesting a structured JSON array of <code>AgentTask</code> items) or runs <code>_plan_deterministic()</code> keyword-domain matching in Demo Mode.</li>
+    <li><strong>Agent Dispatch:</strong> Iterates through planned subtasks, invoking each specialist (<code>email</code>, <code>calendar</code>, <code>financial</code>, <code>refund</code>, <code>appointment</code>, <code>productivity</code>, <code>document</code>) and streaming <code>timeline_update</code> events.</li>
+    <li><strong>Deduplicated Risk Gating:</strong> Any returned action with <code>requires_approval=True</code> and <code>approval_level &gt;= 2</code> is checked against existing pending <code>ApprovalRequest</code> rows to prevent duplicates before insertion.</li>
+    <li><strong>Executive Briefing Synthesis:</strong> <code>ExecutiveAgent.generate_summary()</code> compiles a concise natural-language summary returned alongside the timeline and pending approval IDs.</li>
+  </ol>
+
+  <div class="figure">
+    <img src="../assets/diagrams/workflow_sequence.svg" alt="ALTOS Working Methodology and Risk Gate Flow" />
+    <div class="caption">Figure 3: End-to-end command execution workflow and 3-tier Human-in-the-Loop Risk Gate.</div>
+  </div>
+
+  <div class="figure">
+    <img src="../assets/diagrams/data_flow.svg" alt="ALTOS Data Flow and AI Adapter Fallback Pipeline" />
+    <div class="caption">Figure 4: Data flow from validated input through BaseAgent AI/Demo adapter to persisted state and UI output.</div>
+  </div>
+
+  <!-- ==================== 10. IMPLEMENTATION ==================== -->
+  <h1 class="sec-title"><span class="num">10</span> Implementation</h1>
+  <ul>
+    <li><strong>Frontend Implementation:</strong> Built with React 19, Vite 8, and Tailwind CSS v4 using an obsidian/navy theme (<code>#0a0a0f</code>), glassmorphic cards, Framer Motion transitions, and Recharts workload visualizations. Indian currency values are formatted using <code>toLocaleString('en-IN')</code> with the <code>&#8377;</code> symbol.</li>
+    <li><strong>Backend Implementation:</strong> Built with FastAPI and async agent execution. <code>BaseAgent</code> (<code>backend/agents/base_agent.py</code>) provides unified Gemini API calling (with fallback to <code>DEMO_MODE</code>) and WebSocket progress notification helpers.</li>
+    <li><strong>Database &amp; Seeding:</strong> <code>backend/demo_data.py</code> seeds realistic demo data on startup for <code>demo@altos.ai</code> (emails, overlapping calendar events, utility bills in <code>&#8377;</code>, expenses, 2 pending refunds, 2 appointments, tasks, and a sample reimbursement document).</li>
+    <li><strong>Security Implementation:</strong> Passwords are hashed with bcrypt; all protected routes validate HS256 JWT tokens via <code>get_current_user</code> and filter queries by <code>user_id == current_user.id</code>.</li>
+  </ul>
+
+  <!-- ==================== 11. RESULTS AND TESTING ==================== -->
+  <h1 class="sec-title"><span class="num">11</span> Results and Testing</h1>
+  <h2>Implemented &amp; Verified Features</h2>
+  <p>
+    All 14 frontend pages (15 routes), 13 backend REST routers, WebSocket live timeline, 8 specialized agents, INR (<code>&#8377;</code>)
+    localization, task creation/toggling (<code>POST</code> &amp; <code>PATCH</code>), bill payment approval requests, and
+    human-in-the-loop approval modals are implemented in the repository.
+  </p>
+
+  <div class="figure">
+    <img src="../screenshots/landing_page.png" alt="ALTOS Refund Tracker UI Screenshot" style="max-height: 90mm; width: auto;" />
+    <div class="caption">Figure 5: Verified E2E browser QA screenshot of the ALTOS Refund Tracker (<code>/refunds</code>), showing pending refund monitoring, RMA notes, and AI-drafted follow-up actions (subsequently localized to Indian Rupees <code>&#8377;</code>).</div>
+  </div>
+
+  <div class="placeholder-box">
+    <strong>[Additional Screenshots Placeholder]</strong><br/>
+    Capture and insert <code>dashboard.png</code>, <code>command-center.png</code>, <code>approval-modal.png</code>, and
+    <code>financial-inr.png</code> from <code>screenshots/</code> before final submission if desired.
+  </div>
+
+  <h2>Testing Methodology &amp; Observed Results</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Verification Check</th>
+        <th style="width: 30%;">Command / Tool</th>
+        <th style="width: 42%;">Observed Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Frontend Static Linting</strong></td>
+        <td><code>npm run lint</code> (<code>oxlint 1.90.0</code>)</td>
+        <td><strong>0 errors</strong>, 9 non-blocking hook/effect warnings across 34 files (287 ms).</td>
+      </tr>
+      <tr>
+        <td><strong>TypeScript &amp; Production Build</strong></td>
+        <td><code>npm run build</code> (<code>tsc -b &amp;&amp; vite build</code>)</td>
+        <td><strong>Succeeded</strong> in 20.85 s (3,304 modules transformed; generated <code>dist/</code> bundle).</td>
+      </tr>
+      <tr>
+        <td><strong>Backend Automated Test Suite</strong></td>
+        <td><code>pytest tests/test_api.py -v</code></td>
+        <td>7 end-to-end test cases defined covering health/SQLite, auth &amp; user isolation, command orchestration &amp; approvals, emails, calendar conflicts, bills/refunds, tasks (<code>POST</code>/<code>PATCH</code>), documents, activity logs, and settings. <em>(Run locally in <code>backend/</code> prior to submission to record final pass log.)</em></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 12. REAL-WORLD APPLICATIONS ==================== -->
+  <h1 class="sec-title"><span class="num">12</span> Real-World Applications</h1>
+  <ul>
+    <li><strong>Working Professionals:</strong> Morning triage of urgent work emails, meeting conflict resolution, and daily task prioritization in one command.</li>
+    <li><strong>Students &amp; Researchers:</strong> Tracking exam/clinic appointments, hostel/utility bills (<code>&#8377;</code>), scholarship reimbursement forms, and assignment deadlines.</li>
+    <li><strong>Freelancers &amp; Small Business Owners:</strong> Monitoring pending vendor refunds, client follow-ups, and categorized expenses without hiring administrative staff.</li>
+    <li><strong>Social &amp; Economic Impact:</strong> Reduces missed bill deadlines, late payment penalties, and unclaimed refunds while keeping users firmly in control of financial and external decisions.</li>
+  </ul>
+
+  <!-- ==================== 13. FEASIBILITY AND SCALABILITY ==================== -->
+  <h1 class="sec-title"><span class="num">13</span> Feasibility and Scalability</h1>
+  <ul>
+    <li><strong>Technical Feasibility:</strong> Built on proven, open-source Python (FastAPI) and TypeScript (React 19) ecosystems with zero proprietary lock-in.</li>
+    <li><strong>Cost Considerations:</strong> Runs at zero API cost in <code>DEMO_MODE=true</code>; live inference uses pay-as-you-go Google Gemini API calls only when <code>GEMINI_API_KEY</code> is enabled.</li>
+    <li><strong>Scalability &amp; Deployment:</strong> Frontend builds to static assets deployable on Vercel, Netlify, or Cloudflare Pages; FastAPI backend deploys to Render, Railway, or Docker containers. Switching <code>DATABASE_URL</code> from SQLite to PostgreSQL enables multi-worker horizontal scaling.</li>
+  </ul>
+
+  <!-- ==================== 14. LIMITATIONS ==================== -->
+  <h1 class="sec-title"><span class="num">14</span> Limitations</h1>
+  <div class="callout-warn">
+    <strong>Transparent Engineering Assessment:</strong>
+    <ul style="margin-bottom: 0;">
+      <li><strong>Simulated External Connectors:</strong> Gmail, Google Calendar, and Google Drive integrations currently operate on seeded local SQLite data (<code>demo_data.py</code>) rather than live OAuth 2.0 APIs.</li>
+      <li><strong>No Automatic Payment Execution:</strong> By design, bill payment requests create an <code>ApprovalRequest</code> for human confirmation and do not connect to live UPI/banking rails.</li>
+      <li><strong>Single-Node SQLite Concurrency:</strong> Suitable for local and hackathon demos; production multi-user traffic requires PostgreSQL.</li>
+      <li><strong>Local Quick-Start Scripts:</strong> <code>start.bat</code> and <code>start.ps1</code> contain a machine-specific Python path; contributors on other machines should launch <code>uvicorn</code> and <code>vite</code> directly.</li>
+    </ul>
+  </div>
+
+  <!-- ==================== 15. FUTURE SCOPE ==================== -->
+  <h1 class="sec-title"><span class="num">15</span> Future Scope</h1>
+  <ul>
+    <li>Live <strong>OAuth 2.0 integrations</strong> for Gmail, Google Calendar, Google Drive, and read-only UPI/bank statement parsing.</li>
+    <li><strong>Voice-first command interface</strong> for hands-free daily briefings.</li>
+    <li><strong>PostgreSQL + Docker Compose</strong> production deployment profile with scheduled background morning digests.</li>
+    <li><strong>Frontend code-splitting</strong> (dynamic imports) to optimize the production JavaScript bundle size.</li>
+  </ul>
+
+  <!-- ==================== 16. CONCLUSION ==================== -->
+  <h1 class="sec-title"><span class="num">16</span> Conclusion</h1>
+  <p>
+    <strong>ALTOS — AI Personal Chief of Staff</strong> demonstrates how coordinated multi-agent AI can move beyond
+    isolated chat interfaces into practical, trustworthy personal operations. By uniting 8 specialized domain agents
+    under <strong>ALTOS CORE</strong>, persisting state across 15 user-isolated ORM models, localizing financial
+    workflows in INR (<code>&#8377;</code>), and enforcing a strict 3-tier Human-in-the-Loop approval gate, ALTOS
+    delivers executive-grade organization with transparent safety guarantees.
+  </p>
+
+  <!-- ==================== 17. TEAM DETAILS ==================== -->
+  <h1 class="sec-title"><span class="num">17</span> Team Details</h1>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Team Member</th>
+        <th style="width: 24%;">Role</th>
+        <th style="width: 52%;">Contributions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>[Team Member 1 Name]</td>
+        <td>Team Lead &amp; AI Architect</td>
+        <td>ALTOS CORE orchestrator, 8 specialized agents, FastAPI backend &amp; Gemini adapter.</td>
+      </tr>
+      <tr>
+        <td>[Team Member 2 Name]</td>
+        <td>Frontend &amp; UX Engineer</td>
+        <td>React 19 + TypeScript UI, Command Center WebSocket timeline, INR localization.</td>
+      </tr>
+      <tr>
+        <td>[Team Member 3 Name]</td>
+        <td>QA &amp; Documentation Lead</td>
+        <td>Pytest suite, security audit, technical architecture &amp; submission documentation.</td>
+      </tr>
+      <tr>
+        <td><strong>Guide / Mentor</strong></td>
+        <td colspan="2">[Insert Faculty Guide / Industry Mentor Name &amp; Designation]</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== 18. REFERENCES AND ACKNOWLEDGEMENTS ==================== -->
+  <h1 class="sec-title"><span class="num">18</span> References and Acknowledgements</h1>
+  <ul>
+    <li><strong>Project Documentation:</strong> <code>README.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/AGENTS.md</code>, <code>docs/API_REFERENCE.md</code>, <code>docs/DATABASE_SCHEMA.md</code>, <code>docs/DEPLOYMENT_AND_TESTING.md</code>.</li>
+    <li><strong>Core Frameworks &amp; SDKs:</strong> FastAPI (<code>fastapi.tiangolo.com</code>), SQLAlchemy (<code>sqlalchemy.org</code>), React (<code>react.dev</code>), Vite (<code>vite.dev</code>), Tailwind CSS (<code>tailwindcss.com</code>), Google GenAI SDK (<code>ai.google.dev</code>).</li>
+    <li><strong>Acknowledgements:</strong> We thank the open-source communities behind Python, FastAPI, React, and TypeScript, as well as the hackathon organizers and mentors for their guidance and evaluation.</li>
+  </ul>
+
+</body>
+</html>

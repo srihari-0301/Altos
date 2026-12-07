@@ -80,3 +80,38 @@ def mark_email_read(
     email.is_read = True
     db.commit()
     return {"message": "Marked as read", "email_id": email_id}
+
+
+@router.post("/{email_id}/request-send")
+def request_email_send(
+    email_id: int,
+    current_user: models.User = Depends(auth_utils.get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Create a Level-2 human approval request before sending an email reply."""
+    email = db.query(models.Email).filter(
+        models.Email.id == email_id,
+        models.Email.user_id == current_user.id,
+    ).first()
+    if not email:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if not email.reply_draft:
+        raise HTTPException(status_code=400, detail="No reply draft available for this email")
+
+    approval = models.ApprovalRequest(
+        user_id=current_user.id,
+        action_type="send_email",
+        description=f"Send reply to {email.sender}: Re: {email.subject}",
+        payload={
+            "email_id": email.id,
+            "to": email.sender,
+            "subject": f"Re: {email.subject}",
+            "body": email.reply_draft,
+        },
+        risk_level=2,
+        status="pending",
+    )
+    db.add(approval)
+    db.commit()
+    db.refresh(approval)
+    return {"approval_id": approval.id, "status": "pending", "message": "Email dispatch approval requested"}

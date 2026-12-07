@@ -36,8 +36,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
   const activeAgents = agentStatuses.filter((a) => a.status === 'active').length;
 
   const handleLogout = () => {
-    logout();
-    navigate('/');
+    navigate('/', { replace: true });
+    setTimeout(() => logout(), 0);
   };
 
   return (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar as CalendarIcon, Clock, AlertTriangle, CheckCircle, Plus, MapPin } from 'lucide-react';
-import { getCalendarEvents } from '../api/endpoints';
+import { createPortal } from 'react-dom';
+import { Calendar as CalendarIcon, Clock, AlertTriangle, CheckCircle, Plus, MapPin, X } from 'lucide-react';
+import { getCalendarEvents, createCalendarEvent } from '../api/endpoints';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 
@@ -17,62 +18,87 @@ interface CalendarEventItem {
 export const CalendarPage: React.FC = () => {
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [title, setTitle] = useState('');
+  const [location, setLocation] = useState('');
+  const [description, setDescription] = useState('');
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const fetchEvents = async () => {
+    try {
+      setLoading(true);
+      const res = await getCalendarEvents();
+      if (res.data && Array.isArray(res.data)) {
+        setEvents(res.data);
+      }
+    } catch {
+      setEvents([
+        {
+          id: 1,
+          title: 'CS61A Lab: Higher-Order Functions',
+          description: 'Weekly mandatory computer science laboratory and submission check.',
+          start_time: '10:00 AM',
+          end_time: '11:30 AM',
+          location: 'Soda Hall 320',
+          has_conflict: true,
+        },
+        {
+          id: 2,
+          title: 'Hackathon Final Team Sync',
+          description: 'Sync with frontend & backend sub-leads on presentation slides and demo rehearsals.',
+          start_time: '10:30 AM',
+          end_time: '11:15 AM',
+          location: 'Discord Stage / Room 102',
+          has_conflict: true,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        setLoading(true);
-        const res = await getCalendarEvents();
-        if (res.data && Array.isArray(res.data)) {
-          setEvents(res.data);
-        }
-      } catch {
-        // Fallback realistic demo calendar with deliberate conflict
-        setEvents([
-          {
-            id: 1,
-            title: 'CS61A Lab: Higher-Order Functions',
-            description: 'Weekly mandatory computer science laboratory and submission check.',
-            start_time: '10:00 AM',
-            end_time: '11:30 AM',
-            location: 'Soda Hall 320',
-            has_conflict: true,
-          },
-          {
-            id: 2,
-            title: 'Hackathon Final Team Sync',
-            description: 'Sync with frontend & backend sub-leads on presentation slides and demo rehearsals.',
-            start_time: '10:30 AM',
-            end_time: '11:15 AM',
-            location: 'Discord Stage / Room 102',
-            has_conflict: true,
-          },
-          {
-            id: 3,
-            title: 'Advisor Office Hours (Prof. Hastings)',
-            description: 'Discuss thesis feedback, methodology adjustments and final draft sign-off.',
-            start_time: '2:00 PM',
-            end_time: '2:45 PM',
-            location: 'Cory Hall 410',
-            has_conflict: false,
-          },
-          {
-            id: 4,
-            title: 'Study Session & Problem Set Finalization',
-            description: 'Dedicated focus block to finalize systems problem set.',
-            start_time: '4:00 PM',
-            end_time: '6:00 PM',
-            location: 'Main Library 2nd Floor',
-            has_conflict: false,
-          },
-        ]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchEvents();
   }, []);
+
+  const handleCreateEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (!title.trim() || !startTime || !endTime) {
+      setFormError('Title, start time, and end time are required.');
+      return;
+    }
+    if (new Date(endTime) <= new Date(startTime)) {
+      setFormError('End time must be after start time.');
+      return;
+    }
+    try {
+      setSaving(true);
+      await createCalendarEvent({
+        title: title.trim(),
+        description: description.trim(),
+        start_time: new Date(startTime).toISOString(),
+        end_time: new Date(endTime).toISOString(),
+        location: location.trim(),
+      });
+      setTitle('');
+      setLocation('');
+      setDescription('');
+      setStartTime('');
+      setEndTime('');
+      setShowAddModal(false);
+      await fetchEvents();
+    } catch {
+      setFormError('Failed to save calendar event. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const conflictingEvents = events.filter((e) => e.has_conflict);
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -87,26 +113,29 @@ export const CalendarPage: React.FC = () => {
           </p>
         </div>
 
-        <button className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:opacity-95">
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:opacity-95"
+        >
           <Plus size={14} />
           Add Event
         </button>
       </div>
 
       {/* Conflict Alert Banner */}
-      <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3">
-        <AlertTriangle size={20} className="text-rose-400 shrink-0 mt-0.5" />
-        <div>
-          <h3 className="text-sm font-semibold text-rose-300">
-            Scheduling Conflict Detected for Tomorrow (10:30 AM – 11:15 AM)
-          </h3>
-          <p className="text-xs text-rose-300/80 mt-1 leading-relaxed">
-            <span className="font-semibold text-rose-200">"CS61A Lab"</span> overlaps with{' '}
-            <span className="font-semibold text-rose-200">"Hackathon Final Team Sync"</span>.
-            ALTOS suggests shifting the Team Sync to 1:00 PM – 1:45 PM where your schedule is completely clear.
-          </p>
+      {conflictingEvents.length > 0 && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3">
+          <AlertTriangle size={20} className="text-rose-400 shrink-0 mt-0.5" />
+          <div>
+            <h3 className="text-sm font-semibold text-rose-300">
+              {conflictingEvents.length} Scheduling Conflict{conflictingEvents.length > 1 ? 's' : ''} Detected
+            </h3>
+            <p className="text-xs text-rose-300/80 mt-1 leading-relaxed">
+              Overlapping events: {conflictingEvents.map((e) => `"${e.title}"`).join(', ')}. Consider moving one to an open focus window.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {loading ? (
         <LoadingSpinner text="Analyzing calendar conflicts..." />
@@ -197,6 +226,102 @@ export const CalendarPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Add Event Modal */}
+      {showAddModal &&
+        createPortal(
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-md rounded-2xl bg-[#0d1117] border border-[#30363d] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-100">Add Calendar Event</h3>
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+                  aria-label="Close modal"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {formError && (
+                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+              <form onSubmit={handleCreateEvent} className="space-y-3">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Event Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g., Sprint Review"
+                    className="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-[#30363d] text-sm text-slate-100 focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Start Time</label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={startTime}
+                      onChange={(e) => setStartTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-[#30363d] text-xs text-slate-100 focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">End Time</label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-[#30363d] text-xs text-slate-100 focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="e.g., Room 302 / Google Meet"
+                    className="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-[#30363d] text-sm text-slate-100 focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Description</label>
+                  <textarea
+                    rows={2}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Optional notes..."
+                    className="w-full px-3 py-2 rounded-xl bg-[#161b22] border border-[#30363d] text-sm text-slate-100 focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddModal(false)}
+                    className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white bg-[#161b22] border border-[#30363d]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-blue-600 hover:opacity-95 disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : 'Save Event'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

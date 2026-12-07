@@ -25,6 +25,9 @@ export const getEmail = (id: number) => client.get(`/api/emails/${id}`);
 export const generateEmailReply = (id: number) =>
   client.post(`/api/emails/${id}/generate-reply`);
 
+export const requestEmailSend = (id: number) =>
+  client.post(`/api/emails/${id}/request-send`);
+
 // --- Calendar ---
 export const getCalendarEvents = () => client.get('/api/calendar/events');
 

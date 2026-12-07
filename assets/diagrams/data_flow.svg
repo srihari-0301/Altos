@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="100%" height="auto" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="820" height="220" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="0" y="0" width="820" height="36" rx="12" fill="#0f172a"/>
+  <rect x="0" y="22" width="820" height="14" fill="#0f172a"/>
+  <text x="20" y="23" fill="#f8fafc" font-size="12.5" font-weight="700">DATA FLOW &amp; AI ADAPTER FALLBACK PIPELINE</text>
+
+  <rect x="24" y="64" width="150" height="116" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="99" y="88" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">INPUT</text>
+  <text x="99" y="108" text-anchor="middle" fill="#0f172a" font-size="10">• Command text</text>
+  <text x="99" y="125" text-anchor="middle" fill="#0f172a" font-size="10">• Document uploads</text>
+  <text x="99" y="142" text-anchor="middle" fill="#0f172a" font-size="10">• Task / Bill actions</text>
+  <text x="99" y="162" text-anchor="middle" fill="#475569" font-size="9">Validated by Pydantic</text>
+
+  <line x1="174" y1="122" x2="206" y2="122" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+
+  <rect x="208" y="64" width="180" height="116" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="298" y="88" text-anchor="middle" fill="#4338ca" font-size="11" font-weight="700">AI ADAPTER (BaseAgent)</text>
+  <text x="298" y="108" text-anchor="middle" fill="#0f172a" font-size="10">If GEMINI_API_KEY &amp; live:</text>
+  <text x="298" y="124" text-anchor="middle" fill="#4338ca" font-size="9.5" font-weight="600">Google Gemini API</text>
+  <text x="298" y="144" text-anchor="middle" fill="#0f172a" font-size="10">If DEMO_MODE or offline:</text>
+  <text x="298" y="160" text-anchor="middle" fill="#0f766e" font-size="9.5" font-weight="600">Deterministic Engine</text>
+
+  <line x1="388" y1="122" x2="420" y2="122" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+
+  <rect x="422" y="64" width="176" height="116" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="510" y="88" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">STATE &amp; PERSISTENCE</text>
+  <text x="510" y="108" text-anchor="middle" fill="#0f172a" font-size="10">• AgentExecution record</text>
+  <text x="510" y="125" text-anchor="middle" fill="#0f172a" font-size="10">• Deduplicated Approvals</text>
+  <text x="510" y="142" text-anchor="middle" fill="#0f172a" font-size="10">• ActivityLog audit entry</text>
+  <text x="510" y="162" text-anchor="middle" fill="#475569" font-size="9">Scoped to user_id</text>
+
+  <line x1="598" y1="122" x2="630" y2="122" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+
+  <rect x="632" y="64" width="164" height="116" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="714" y="88" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">OUTPUT</text>
+  <text x="714" y="108" text-anchor="middle" fill="#0f172a" font-size="10">• Executive Briefing</text>
+  <text x="714" y="125" text-anchor="middle" fill="#0f172a" font-size="10">• Live WS Timeline</text>
+  <text x="714" y="142" text-anchor="middle" fill="#0f172a" font-size="10">• Approval Modal</text>
+  <text x="714" y="162" text-anchor="middle" fill="#475569" font-size="9">INR (₹) formatted UI</text>
+</svg>

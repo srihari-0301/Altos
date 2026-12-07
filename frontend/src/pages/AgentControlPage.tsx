@@ -7,6 +7,17 @@ import { getAgents } from '../api/endpoints';
 import { AgentCard } from '../components/ui/AgentCard';
 import { Badge } from '../components/ui/Badge';
 
+const AGENT_ICONS: Record<string, any> = {
+  executive: Bot,
+  email: Mail,
+  calendar: Calendar,
+  financial: DollarSign,
+  refund: RotateCcw,
+  appointment: Clock,
+  document: FileText,
+  productivity: CheckSquare,
+};
+
 export const AgentControlPage: React.FC = () => {
   const [agents, setAgents] = useState<any[]>([]);
 
@@ -14,11 +25,19 @@ export const AgentControlPage: React.FC = () => {
     const fetchAgentStatus = async () => {
       try {
         const res = await getAgents();
-        if (res.data && Array.isArray(res.data)) {
-          setAgents(res.data);
+        const list = Array.isArray(res.data) ? res.data : res.data?.agents;
+        if (Array.isArray(list) && list.length > 0) {
+          setAgents(
+            list.map((a: any) => ({
+              ...a,
+              name: a.name ? a.name.charAt(0).toUpperCase() + a.name.slice(1) : 'Agent',
+              role: a.role || (a.demo_mode ? 'Demo Engine Ready' : 'Live Gemini Ready'),
+              icon: AGENT_ICONS[String(a.name || '').toLowerCase()] || Bot,
+            }))
+          );
+          return;
         }
       } catch {
-        // Fallback default agents
         setAgents([
           {
             name: 'Executive',
